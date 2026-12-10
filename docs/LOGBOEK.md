@@ -5,6 +5,55 @@ Nieuwste bovenaan. De API-afspraken met de website staan in
 `OneDrive/Apps/APP-API.md`; wensen richting de plugin-kant in
 `APP-API-WENSEN.md`.
 
+## 2026-12-09 — Balans vóór de volgende update (nog 2.9.6+35)
+
+Paul wil een update maken (functies aanpassen + opschonen); eerst alle
+logboeken nagelopen op openstaand werk. Geen code gewijzigd.
+
+- **Stand.** Git schoon en gelijk aan GitHub (`f342182`); in 7 weken niets
+  bijgekomen. Tests 22/22 groen. Analyzer: 0 fouten/waarschuwingen, 720 infos
+  — ~680 daarvan zijn twee stijl-lints (`public_member_api_docs` 377 en
+  `lines_longer_than_80_chars`), de rest: 26× `prefer_const_constructors`,
+  ~10× `deprecated_member_use` (9× `DropdownButtonFormField.value →
+  initialValue`, 2× `withOpacity → withValues`), 1× onnodige import.
+  Toolchain: Flutter 3.41.2, Xcode 27.0 ✓; Android-toolchain `[!]`.
+- **Afgerond uit 22 okt (toen afgebroken omdat de T9 wegviel):** de
+  GitHub-branch `desktop-wip-2026-09-30` was op 22 okt al verwijderd (lokaal
+  gearchiveerd als tag `archief/desktop-wip-2026-09-30`); vandaag de
+  **T9-kopie gelijkgetrokken** met `origin/opname-app-v2` (stond op `3fd4a46`
+  + ongecommitte 3DBAG-diff; diff eerst als patch bewaard, daarna
+  `reset --hard`, lokale WIP-branch weg). T9 = `f342182`, schoon. Blijft exFAT:
+  bewerken kan, **bouwen alleen op de interne SSD**.
+- **OneDrive-uitwisselmap al sinds 13 sep onbereikbaar** (`~/OneDrive - PM
+  Labels` is een dode symlink naar `~/Library/CloudStorage/OneDrive-PMLabels`).
+  Daardoor niet te zien of de website-kant de ketel-terugmelding of de
+  server-idempotentie heeft beantwoord. **Actie Paul: OneDrive opnieuw
+  aanmelden/koppelen.**
+- **Crashlytics zit NIET in de app** (geen firebase in pubspec, geen
+  GoogleService-Info.plist, geen init) — `docs/onderhoud_en_toekomst.md`
+  (7 juni) stelt het tegendeel en is verder ook achterhaald (tests, gal,
+  TestFlight-team zijn al gedaan). Opfrissen hoort bij het opschonen.
+- **Dependencies:** 79 verouderd; transitief `flutter_secure_storage_macos`
+  en `js` discontinued. Grote sprongen (camera 0.10→0.12, http 0.13→1.6,
+  image 3→4 met API-breuk in `three_d_bag_service`, geolocator 9→14,
+  permission_handler 11→13). Bewust **niet** meenemen in een functie-update;
+  apart, met toestel-test (camera/zaklamp/volumeknop zijn gevoelig).
+- **TestFlight-houdbaarheid:** build 35 is geüpload op 22 okt → verloopt
+  **±20 jan 2027** (90 dagen). De komende update moet vóór die datum naar
+  TestFlight.
+- **Openstaand (uit alle logboeken), wacht op anderen:** ketel-terugmelding
+  (website-kant moet veld leveren; app leest `ketel_herkend`/`herkenning`);
+  server-idempotentie `POST /entiteit`; geometrie handmatig → XML + Uniec 3
+  (afstemmen pc-kant); twee-sites-splitsing blueprint-collective.nl (besluit
+  endpoints); adviseurnaam onzichtbaar in VABI (reverse-oracle-XML van Paul);
+  gebouwtype 2-onder-1-kap-codes verifiëren bij zo'n opname.
+- **Openstaand, app-kant (kandidaten voor deze update):** WWS-onz: serverproef
+  dossier, aantallen >1 per voorziening, postcode→COROP automatisch,
+  "opslaan bij eenheid"-knop (service `saveWwsOnz` bestaat al); Android:
+  applicationId, launcher-icoon, keystore, volumeknop-sluiter (MainActivity
+  leeg); eigen splash/launch-image (nog placeholder); `main_tab_screen.dart`
+  en `_RaamSchuif` zijn dood en kunnen weg; CI (analyze+test bij push).
+
 ## 2026-10-22 — Afsluiten werkt ook als 3DBAG eruit ligt (2.9.6+35)
 
 Op 22-10 lag 3dbag.nl eruit en liep elke afsluiting vast op "operation timed
