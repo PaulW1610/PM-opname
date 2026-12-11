@@ -5,6 +5,56 @@ Nieuwste bovenaan. De API-afspraken met de website staan in
 `OneDrive/Apps/APP-API.md`; wensen richting de plugin-kant in
 `APP-API-WENSEN.md`.
 
+## 2026-12-11 — Opschonen + WWS-onz "Opslaan bij eenheid" (2.9.7+36)
+
+Paul: "doe alle 4" (functies, opschonen, Crashlytics/CI, OneDrive). Code is
+gecommit en gepusht; nog **niet** gebouwd of naar TestFlight — eerst de
+functiewensen van Paul erbij.
+
+- **Opschonen.** Twee stijl-lints uit (`public_member_api_docs`,
+  `lines_longer_than_80_chars`; samen ≈680 meldingen). `dart fix --apply`: 28
+  fixes in 7 bestanden (7× `DropdownButtonFormField.value → initialValue`, 14×
+  `const`, 1× `final`, onnodige import); handmatig 2× `withOpacity →
+  withValues`. Dode code weg: `main_tab_screen.dart` (43 r.), `_RaamSchuif` in
+  `portefeuille_scherm.dart` (98 r.). **Analyzer nu 0 meldingen** (ongefilterd),
+  tests 22/22.
+- **Correctie op 9 dec:** "0 waarschuwingen" was onvolledig — mijn filter
+  miste niet-ingesprongen regels. Er stonden 2 **warnings** in
+  `stability_logger_service.dart` (ongebruikt `_crashlyticsReady` en
+  `_initializeCrashlyticsIfAvailable`): resten van de in april 2026 bewust
+  verwijderde Crashlytics-koppeling. Verwijderd; het lokale JSONL-crashlog is
+  het echte mechanisme. Dit had elke CI-run laten falen (warnings zijn fataal).
+- **`initialValue`-valkuil:** een dropdown volgt daarna geen `setState` meer.
+  Bij de WWS-dropdowns onschuldig (gebruiker kiest zelf); bij de
+  opdrachtgever-dropdown in `start_screen` (kan na Nextcloud-sync wijzigen)
+  een `ValueKey(sel?.id)` gezet zodat hij wél herbouwt.
+- **WWS-onz: knop "Opslaan bij eenheid"** in de uitkomstkaart →
+  `POST /entiteit/{id}/wws-onz` (bestaande `saveWwsOnz`), `entiteitId` uit de
+  `EntiteitLinkStore` van 11 sep. Geen afgesloten opname = hint i.p.v. knop.
+  Restpunt "aantallen >1" blijkt al klaar sinds de teller-rijen (8 sep): de
+  `Map<String,int>` gaat 1-op-1 de JSON in. Nog open: postcode→COROP
+  (hoort serverzijdig; gemeente→COROP-tabel) en de serverproef met
+  `testdossier.json` (zit in OneDrive, zie hieronder).
+- **CI geschreven maar nog niet op GitHub.** `.github/workflows/flutter-ci.yml`
+  (ubuntu, Flutter 3.41.2, `analyze --no-fatal-infos` + `test` bij push/PR op
+  `opname-app-v2`/`main`) staat **ongevolgd** lokaal klaar. Pushen werd
+  geweigerd: de HTTPS-inlog in de macOS-sleutelhanger is een *OAuth-token
+  zonder `workflow`-scope* ("refusing to allow an OAuth App to create or
+  update workflow"). Geen SSH-sleutels, geen `gh`. De CI-commit is daarom uit
+  de historie gehaald zodat gewone pushes doorgaan. **Actie Paul:** óf het
+  bestand via GitHub-web uploaden (Add file → Upload, map
+  `.github/workflows/`), óf een token mét `workflow`-scope in de sleutelhanger.
+- **Crashlytics: bewust niet ingebouwd.** Vereist een Firebase-project +
+  `ios/Runner/GoogleService-Info.plist` van Paul en voegt Firebase-pods toe.
+  Zonder plist crasht de init. Pas doen als Paul het bestand aanlevert.
+- **OneDrive nog steeds kapot** (sinds 13 sep): sync-service draait, zakelijk
+  account staat erin (`Business1`), maar de sync-map ontbreekt → OneDrive
+  vraagt in de menubalk om de map opnieuw te koppelen. Alleen Paul kan dat.
+  Tot dan: WENSEN-antwoorden en `testdossier.json` onbereikbaar.
+- **Open voor deze update:** functiewensen Paul; Android-voorbereiding
+  (applicationId, icoon, keystore, volumeknop); splash. TestFlight build 35
+  verloopt ±20 jan 2027 → deze update vóór die datum uploaden.
+
 ## 2026-12-09 — Balans vóór de volgende update (nog 2.9.6+35)
 
 Paul wil een update maken (functies aanpassen + opschonen); eerst alle
