@@ -64,6 +64,24 @@ functiewensen van Paul erbij.
   account staat erin (`Business1`), maar de sync-map ontbreekt → OneDrive
   vraagt in de menubalk om de map opnieuw te koppelen. Alleen Paul kan dat.
   Tot dan: WENSEN-antwoorden en `testdossier.json` onbereikbaar.
+- **NIEUW — adressuggesties tijdens het typen (2.9.8+37).** Pauls wens: bij
+  appartementen is GPS op locatie te grof en moest eerst de postcode worden
+  opgezocht. Nu toont "Voer adres handmatig in" tijdens het typen de passende
+  adressen uit de PDOK Locatieserver (`/suggest`, `fq=type:adres` → **elk
+  appartement een eigen regel**, bv. "Ruysdaelkade 79A-1, 1072AL Amsterdam").
+  Kiezen → `/lookup` → postcode/huisnummer gevuld → bijpassend
+  BAG-verblijfsobject via dezelfde huisletter/toevoeging-koppeling als de
+  GPS-route (`_bagKandidaatVoorPdokAdres`), daarna WOZ + energielabel. Debounce
+  350 ms via volgnummer (geen Timer/dispose nodig); zonder BAG-treffer blijven
+  de PDOK-gegevens staan. 2 tests op de parse-helpers → 24 tests.
+- **LES — `flutter run --release` blijft hangen.** Na een geslaagde
+  installatie blijft `flutter run` aan de app gekoppeld en eindigt pas als de
+  app sluit; de achtergrondtaak meldt dus nooit "klaar", en een volgende build
+  gaat ernaast draaien (vandaag 3 tegelijk → de onderbalk-versie landde niet).
+  Voortaan kabel-installs met `flutter build ios --release
+  --dart-define-from-file=tool/dart_defines.json` + `xcrun devicectl device
+  install app` + `… process launch` — niet-blijvend. Hangende processen:
+  `pkill -f "flutter_tools.snapshot run -d <device>"`.
 - **Open voor deze update:** functiewensen Paul; Android-voorbereiding
   (applicationId, icoon, keystore, volumeknop); splash. TestFlight build 35
   verloopt ±20 jan 2027 → deze update vóór die datum uploaden.
