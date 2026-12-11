@@ -139,8 +139,9 @@ functiewensen van Paul erbij.
   `photo_organizer_app-2026-12-11.bundle` (alle takken/tags),
   `broncode-2026-12-11.zip`, `dart_defines-2026-12-11.json`,
   `flutter-ci-2026-12-11.yml` (nog niet in Git), LEESMIJ aangevuld.
-  Niet in de backup: `.env.testflight` (Apple-credentials) — bewust, tenzij
-  Paul dat wil.
+  Op Pauls verzoek ook `env-testflight-2026-12-11.txt` (kopie van
+  `.env.testflight`, rechten 600) erbij; het `.p8`-sleutelbestand staat in
+  `~/.appstoreconnect/private_keys` en zit niet in de backup.
 - **Open voor deze update:** Android-voorbereiding
   (applicationId, icoon, keystore, volumeknop); splash. TestFlight build 35
   verloopt ±20 jan 2027 → deze update vóór die datum uploaden.
