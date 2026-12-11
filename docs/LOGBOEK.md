@@ -116,7 +116,19 @@ functiewensen van Paul erbij.
   elke opname en toont "foto #N" direct juist. Test
   `foto_volgnummer_test.dart` (→ 28 tests). Prefix bevat al postcode +
   huisnummer + toevoeging, dus appartementen blijven gescheiden.
-- **Open voor deze update:** functiewensen Paul; Android-voorbereiding
+- **Beslissingen Paul (11 dec, avond):** AI-functies (ISSO-hulp, "Wat is
+  dit?") **later**, pas ná het samenvoegen van de sites — anders een tweede
+  inlog (collective) per adviseur. **COROP: go** voor het gemeente→COROP-
+  bestand (verzoek + voorgesteld formaat in APP-API-WENSEN.md). Conflictkopie
+  `APP-API-WENSEN-DESKTOP-001NRMG.md` (22 jul) naar de Prullenmand. Standaard
+  appartement-type blijft `.first` (geen andere keuze gemaakt). **TestFlight:**
+  IPA 2.10.0+39 gebouwd, upload **mislukt** met dezelfde altool-fout als op
+  22 okt; ASC-API bevestigt opnieuw `REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED`
+  (Apple vernieuwt de Program License Agreement periodiek). Paul accepteert op
+  appstoreconnect.apple.com/agreements → daarna uploaden zonder herbouw.
+  **Les: check de agreements vóór elke TestFlight-upload.** CI-bestand moet Paul zelf
+  via github.com uploaden (token zonder `workflow`-recht).
+- **Open voor deze update:** Android-voorbereiding
   (applicationId, icoon, keystore, volumeknop); splash. TestFlight build 35
   verloopt ±20 jan 2027 → deze update vóór die datum uploaden.
 
