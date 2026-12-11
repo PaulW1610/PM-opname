@@ -7,19 +7,19 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
+/// Lokaal stabiliteitslog: breadcrumbs + fouten/events als JSONL in
+/// `Documents/stability/crash_log.jsonl`. Geen externe crashdienst;
+/// Crashlytics is in april 2026 verwijderd (geen Firebase in pubspec).
 class StabilityLoggerService {
   static final Queue<String> _breadcrumbs = ListQueue<String>();
   static const int _maxBreadcrumbs = 80;
   static bool _initialized = false;
-  static bool _crashlyticsReady = false;
 
   static Future<void> initialize() async {
     if (_initialized) {
       return;
     }
     _initialized = true;
-
-    _crashlyticsReady = false;  // Crashlytics disabled
 
     final previousOnError = FlutterError.onError;
     FlutterError.onError = (FlutterErrorDetails details) {
@@ -116,10 +116,5 @@ class StabilityLoggerService {
     final dir = Directory('${docs.path}/stability');
     await dir.create(recursive: true);
     return File('${dir.path}/crash_log.jsonl');
-  }
-
-  static Future<void> _initializeCrashlyticsIfAvailable() async {
-    // Crashlytics removed - Firebase dependencies removed from pubspec.yaml
-    _crashlyticsReady = false;
   }
 }

@@ -2408,7 +2408,11 @@ class _StartScreenState extends State<StartScreen> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    value: sel?.id,
+                    // initialValue volgt geen latere setState; de key dwingt
+                    // een herbouw als de keuze programmatisch verandert
+                    // (bijv. na Nextcloud-sync of herstel uit opslag).
+                    key: ValueKey<String?>(sel?.id),
+                    initialValue: sel?.id,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Kies opdrachtgever',

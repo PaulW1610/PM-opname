@@ -12,8 +12,8 @@ linter:
     - prefer_single_quotes
     - always_declare_return_types
     - avoid_print
-    - public_member_api_docs
-    - lines_longer_than_80_chars
+    # public_member_api_docs en lines_longer_than_80_chars bewust uit (9 dec
+    # 2026): samen ~680 stijlmeldingen die de ~40 echte verdrongen.
     - prefer_const_constructors
     - unnecessary_new
     - type_annotate_public_apis

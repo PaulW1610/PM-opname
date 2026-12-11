@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/wws_onz_data.dart';
 import '../services/blueprint_api_service.dart';
+import '../services/entiteit_link_store.dart';
 
 /// Herbruikbare invoervelden + row-editors voor de WWS-onzelfstandig-schermen.
 /// Elk scherm (hoofd + subschermen) mixt dit in en levert zijn eigen setState.
@@ -356,6 +357,7 @@ class _WwsOnzScreenState extends State<WwsOnzScreen> {
   @override
   void initState() {
     super.initState();
+    _laadEntiteitKoppeling();
     _d = WwsOnzDossier(
       adres: widget.adres,
       postcode: widget.postcode,
@@ -374,6 +376,44 @@ class _WwsOnzScreenState extends State<WwsOnzScreen> {
   Future<void> _open(Widget scherm) async {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => scherm));
     if (mounted) setState(() {}); // tegels + samenvattingen verversen
+  }
+
+  /// Website-eenheid die bij dit dossier hoort (via EntiteitLinkStore, gezet
+  /// bij "Opname afsluiten"). Null = nog geen eenheid → opslaan niet mogelijk.
+  int? _entiteitId;
+  bool _opslaanBezig = false;
+  String? _opslaanMelding;
+
+  Future<void> _laadEntiteitKoppeling() async {
+    final id = await EntiteitLinkStore.laad(widget.dossierNaam);
+    if (mounted) setState(() => _entiteitId = id);
+  }
+
+  /// Dossier bij de bestaande eenheid opslaan (`POST /entiteit/{id}/wws-onz`);
+  /// de server herrekent zelf. Alleen beschikbaar als de opname al is
+  /// afgesloten (dan bestaat de eenheid op de site).
+  Future<void> _opslaanBijEenheid() async {
+    final id = _entiteitId;
+    if (id == null) return;
+    setState(() {
+      _opslaanBezig = true;
+      _opslaanMelding = null;
+    });
+    try {
+      final res = await BlueprintApiService.saveWwsOnz(
+        entiteitId: id,
+        dossier: _d.toJson(),
+      );
+      if (!mounted) return;
+      final punten = res['totaal'] is Map ? (res['totaal'] as Map)['punten'] : null;
+      setState(() => _opslaanMelding =
+          'Opgeslagen bij eenheid #$id${punten != null ? ' · $punten punten volgens site' : ''}.');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _opslaanMelding = 'Opslaan mislukt: $e');
+    } finally {
+      if (mounted) setState(() => _opslaanBezig = false);
+    }
   }
 
   Future<void> _bereken() async {
@@ -557,6 +597,37 @@ class _WwsOnzScreenState extends State<WwsOnzScreen> {
                 child: Text('• ${u['naam'] ?? 'Kamer'}: '
                     '${u['punten'] ?? '—'} pt · '
                     '${euro(u['max_huur_maand'])}/mnd'),
+              ),
+            const Divider(),
+            // Dossier bij de website-eenheid bewaren. Kan pas als de opname is
+            // afgesloten (dan bestaat de eenheid en kent de app het id).
+            if (_opslaanMelding != null) ...[
+              Text(_opslaanMelding!,
+                  style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 6),
+            ],
+            if (_entiteitId == null)
+              Text(
+                'Nog geen eenheid op de website voor dit dossier — sluit '
+                'eerst de opname af, dan kun je dit dossier bij de eenheid '
+                'opslaan.',
+                style: Theme.of(context).textTheme.bodySmall,
+              )
+            else
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.tonalIcon(
+                  onPressed: _opslaanBezig ? null : _opslaanBijEenheid,
+                  icon: _opslaanBezig
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.cloud_upload_outlined, size: 18),
+                  label: Text(_opslaanBezig
+                      ? 'Opslaan…'
+                      : 'Opslaan bij eenheid #$_entiteitId'),
+                ),
               ),
           ],
         ),

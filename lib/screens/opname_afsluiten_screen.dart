@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_email_sender/flutter_email_sender.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -1027,19 +1026,19 @@ class _OpnameAfsluitenScreenState extends State<OpnameAfsluitenScreen> {
             onChanged(v);
             _scheduleFormSave();
           },
-          child: Row(
+          child: const Row(
             children: [
               Expanded(
                 child: RadioListTile<bool>(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Ja'),
+                  title: Text('Ja'),
                   value: true,
                 ),
               ),
               Expanded(
                 child: RadioListTile<bool>(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Nee'),
+                  title: Text('Nee'),
                   value: false,
                 ),
               ),

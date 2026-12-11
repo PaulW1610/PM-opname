@@ -517,7 +517,7 @@ class _WwsTegel extends StatelessWidget {
                   Icon(data.icon, size: 26,
                       color: gevuld
                           ? _gevuldGroen
-                          : cs.onSurface.withOpacity(0.45)),
+                          : cs.onSurface.withValues(alpha: 0.45)),
                   const Spacer(),
                   if (data.punten != null) _puntenChip(data.punten!),
                   if (gevuld) ...[
@@ -775,7 +775,7 @@ class _RuimteDialogState extends State<_RuimteDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownButtonFormField<String>(
-              value: _type,
+              initialValue: _type,
               isExpanded: true,
               decoration: const InputDecoration(
                   labelText: 'Type ruimte', border: OutlineInputBorder()),
@@ -965,7 +965,7 @@ class _BuitenruimteDialogState extends State<_BuitenruimteDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           DropdownButtonFormField<String>(
-            value: _type,
+            initialValue: _type,
             isExpanded: true,
             decoration: const InputDecoration(
                 labelText: 'Type', border: OutlineInputBorder()),
@@ -1055,7 +1055,7 @@ class _KeukenScreenState extends State<_KeukenScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           DropdownButtonFormField<String>(
-            value: _aanrechtlengte,
+            initialValue: _aanrechtlengte,
             decoration: const InputDecoration(
                 labelText: 'Aanrechtlengte', border: OutlineInputBorder()),
             items: BlueprintWwsContract.aanrechtLengtes
@@ -1226,7 +1226,7 @@ class _EnergieScreenState extends State<_EnergieScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           DropdownButtonFormField<String>(
-            value: _label,
+            initialValue: _label,
             decoration: const InputDecoration(
               labelText: 'Energielabel',
               helperText: 'Leeg = terugval op bouwjaartabel',
@@ -1240,7 +1240,7 @@ class _EnergieScreenState extends State<_EnergieScreen> {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
-            value: _woningtype,
+            initialValue: _woningtype,
             decoration: const InputDecoration(
                 labelText: 'Woningtype', border: OutlineInputBorder()),
             items: BlueprintWwsContract.woningTypen
@@ -1351,7 +1351,7 @@ class _WozScreenState extends State<_WozScreen> {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
-            value: _jaar,
+            initialValue: _jaar,
             decoration: const InputDecoration(
                 labelText: 'WOZ-jaar', border: OutlineInputBorder()),
             items: BlueprintWwsContract.wozJaren
@@ -1361,7 +1361,7 @@ class _WozScreenState extends State<_WozScreen> {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
-            value: _bron,
+            initialValue: _bron,
             decoration: const InputDecoration(
                 labelText: 'WOZ-bron', border: OutlineInputBorder()),
             items: BlueprintWwsContract.wozBronnen

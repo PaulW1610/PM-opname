@@ -687,7 +687,7 @@ class BlueprintApiService {
     }
     final decoded = _decodeJsonBody(response.body);
     if (decoded is! Map<String, dynamic>) {
-      throw BlueprintApiException(
+      throw const BlueprintApiException(
         code: 'bd_parse_error',
         message: 'Ongeldige response van server.',
         status: 0,

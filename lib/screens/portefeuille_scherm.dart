@@ -281,7 +281,7 @@ class _LabelBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
+        color: color.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
@@ -328,7 +328,7 @@ class _VerbeterSchermState extends State<VerbeterScherm> {
   BlueprintEntiteitDetail? _currentDetail;
   BlueprintRekenResultaat? _resultaat;
   bool _calculating = false;
-  Map<String, double> _schuifjes = {};
+  final Map<String, double> _schuifjes = {};
   String? _notitie;
 
   /// Gekozen vervanging per glastype-groep: glastype -> 'geen'|'hrpp'|'triple'.
@@ -679,7 +679,7 @@ class _VerbeterSchermState extends State<VerbeterScherm> {
 
               // Geometrie-info
               if (detail.geb != null) ...[
-                _SectionHeader('Gebouw'),
+                const _SectionHeader('Gebouw'),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(12),
@@ -698,7 +698,7 @@ class _VerbeterSchermState extends State<VerbeterScherm> {
 
               // Schuifjes (vlakken)
               if (detail.geb != null && detail.geb!.vlakken.isNotEmpty) ...[
-                _SectionHeader('Verbeteringen per vlak'),
+                const _SectionHeader('Verbeteringen per vlak'),
                 ...detail.geb!.vlakken.asMap().entries.map((e) {
                   final i = e.key;
                   final v = e.value;
@@ -717,7 +717,7 @@ class _VerbeterSchermState extends State<VerbeterScherm> {
 
               // Ramen — gebundeld per glastype (contract §3.10)
               if (detail.geb != null && detail.geb!.ramen.isNotEmpty) ...[
-                _SectionHeader('Beglazing verbeteren'),
+                const _SectionHeader('Beglazing verbeteren'),
                 ..._buildGlasGroepen(detail.geb!),
                 const SizedBox(height: 16),
               ],
@@ -737,9 +737,9 @@ class _VerbeterSchermState extends State<VerbeterScherm> {
                 ),
                 const SizedBox(height: 16),
               ] else ...[
-                Card(
-                  color: const Color(0xFFFFF8E1),
-                  child: const Padding(
+                const Card(
+                  color: Color(0xFFFFF8E1),
+                  child: Padding(
                     padding: EdgeInsets.all(12),
                     child: Row(
                       children: [
@@ -762,7 +762,7 @@ class _VerbeterSchermState extends State<VerbeterScherm> {
 
               // QV10-invoer (ventilatie)
               if (detail.qv10 != null) ...[
-                _SectionHeader('Ventilatie (QV10)'),
+                const _SectionHeader('Ventilatie (QV10)'),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(12),
@@ -798,7 +798,7 @@ class _VerbeterSchermState extends State<VerbeterScherm> {
 
               // Resultaat
               if (_resultaat != null) ...[
-                _SectionHeader('Resultaat'),
+                const _SectionHeader('Resultaat'),
                 _ResultaatCard(result: _resultaat!),
                 const SizedBox(height: 16),
 
@@ -875,9 +875,9 @@ class _VlakSchuifState extends State<_VlakSchuif> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'U-waarde (W/m²K)',
-                        style: const TextStyle(fontSize: 12, color: Colors.grey),
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
                       ),
                       const SizedBox(height: 4),
                       Row(
@@ -914,105 +914,6 @@ class _VlakSchuifState extends State<_VlakSchuif> {
               onChanged: (val) {
                 setState(() => _rcNaar = val);
                 widget.onChanged(val);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Schuif voor ramen.
-class _RaamSchuif extends StatefulWidget {
-  final BlueprintRaam raam;
-  final int index;
-  final Function(double) onUChanged;
-  final Function(double) onGChanged;
-
-  const _RaamSchuif({
-    required this.raam,
-    required this.index,
-    required this.onUChanged,
-    required this.onGChanged,
-  });
-
-  @override
-  State<_RaamSchuif> createState() => _RaamSchuifState();
-}
-
-class _RaamSchuifState extends State<_RaamSchuif> {
-  late double _uNaar;
-  late double _gNaar;
-
-  @override
-  void initState() {
-    super.initState();
-    _uNaar = widget.raam.uNaar ?? widget.raam.uVan;
-    _gNaar = widget.raam.gNaar ?? 0.5;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Raam ${widget.index + 1} (${widget.raam.a.toStringAsFixed(1)} m²)',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 12),
-            // U-waarde schuif
-            Text(
-              'U-waarde glas (W/m²K)',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Text('Van: ${widget.raam.uVan.toStringAsFixed(2)}', style: const TextStyle(fontSize: 11)),
-                const Spacer(),
-                Text('Naar: ${_uNaar.toStringAsFixed(2)}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.blue)),
-              ],
-            ),
-            Slider(
-              value: _uNaar,
-              min: 0.5,
-              max: 6.0,
-              divisions: 55,
-              onChanged: (val) {
-                setState(() => _uNaar = val);
-                widget.onUChanged(val);
-              },
-            ),
-            const SizedBox(height: 12),
-            // G-factor (zonnefactor)
-            Text(
-              'G-factor (zonnewarmte)',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                const Text('0.0 (weinig zon)', style: TextStyle(fontSize: 11)),
-                const Spacer(),
-                Text(_gNaar.toStringAsFixed(2), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.blue)),
-                const Spacer(),
-                const Text('1.0 (veel zon)', style: TextStyle(fontSize: 11)),
-              ],
-            ),
-            Slider(
-              value: _gNaar,
-              min: 0.0,
-              max: 1.0,
-              divisions: 20,
-              onChanged: (val) {
-                setState(() => _gNaar = val);
-                widget.onGChanged(val);
               },
             ),
           ],

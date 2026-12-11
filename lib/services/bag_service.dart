@@ -1176,7 +1176,7 @@ class BagService {
           pw.Header(level: 0, text: 'BAG kaart/PDF rapport'),
           pw.Text('Dossier: $dossierName'),
           pw.SizedBox(height: 8),
-          pw.Text('Samenvatting', style: pw.TextStyle(fontSize: 14)),
+          pw.Text('Samenvatting', style: const pw.TextStyle(fontSize: 14)),
           pw.SizedBox(height: 4),
           pw.Text('Adres: ${payload['adres'] ?? '-'}'),
           pw.Text('Bouwjaar: ${payload['bouwjaar'] ?? '-'}'),
@@ -1196,7 +1196,7 @@ class BagService {
               destination: kaartUrl!,
               child: pw.Text(
                 'Open kaart in browser',
-                style: pw.TextStyle(
+                style: const pw.TextStyle(
                   decoration: pw.TextDecoration.underline,
                 ),
               ),
@@ -1206,7 +1206,7 @@ class BagService {
             pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.Text('Kaartweergave', style: pw.TextStyle(fontSize: 14)),
+                pw.Text('Kaartweergave', style: const pw.TextStyle(fontSize: 14)),
                 pw.SizedBox(height: 4),
                 pw.Image(
                   pw.MemoryImage(mapImageBytes),
@@ -1222,7 +1222,7 @@ class BagService {
             pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.Text('Luchtfoto', style: pw.TextStyle(fontSize: 14)),
+                pw.Text('Luchtfoto', style: const pw.TextStyle(fontSize: 14)),
                 pw.SizedBox(height: 4),
                 pw.Image(
                   pw.MemoryImage(satelliteImageBytes),

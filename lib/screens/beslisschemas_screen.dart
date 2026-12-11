@@ -104,9 +104,9 @@ class BeslisschemasScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Card(
+                  const Card(
                     color: azureBlue,
-                    child: const ListTile(
+                    child: ListTile(
                       leading: Icon(Icons.lock_outline, color: Colors.white),
                       title: Text(
                         'Meer schemas volgen later',
@@ -646,19 +646,19 @@ class _OverigeRuimteBeslisschemaScreenState
         RadioGroup<bool>(
           groupValue: value,
           onChanged: _isSaving ? (_) {} : onChanged,
-          child: Row(
+          child: const Row(
             children: [
               Expanded(
                 child: RadioListTile<bool>(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Ja'),
+                  title: Text('Ja'),
                   value: true,
                 ),
               ),
               Expanded(
                 child: RadioListTile<bool>(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Nee'),
+                  title: Text('Nee'),
                   value: false,
                 ),
               ),
@@ -855,10 +855,10 @@ class _OverigeRuimteBeslisschemaScreenState
                       child: Text(_uitkomst),
                     ),
                     const SizedBox(height: 12),
-                    ExpansionTile(
-                      title: const Text('Toelichting bij beslisschema 1 t/m 3'),
-                      childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                      children: const [
+                    const ExpansionTile(
+                      title: Text('Toelichting bij beslisschema 1 t/m 3'),
+                      childrenPadding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+                      children: [
                         Text(
                           '1. Een ruimte wordt alleen verwarmd voor verblijf als er daadwerkelijk '
                           'mensen langdurig verblijven. Verkeersruimten worden in principe niet '
