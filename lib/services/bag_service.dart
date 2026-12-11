@@ -538,6 +538,15 @@ class BagService {
   /// (/adressenuitgebreid, /panden, /verblijfsobjecten); zonder die header
   /// antwoordt de API met 412 "acceptCrsMissing". Alleen epsg:28992 (RD)
   /// wordt ondersteund — epsg:4326 geeft 406.
+  /// Alle BAG-, kaarttegel- en geocoder-verzoeken lopen via deze helper met
+  /// tijdslimiet. Een hangende host (zoals 3DBAG op 22-10-2026) mag het
+  /// afsluiten of de BAG-pdf nooit minutenlang blokkeren; de aanroepers
+  /// vangen netwerkfouten al op en een TimeoutException gedraagt zich net zo.
+  static const Duration _httpTijdslimiet = Duration(seconds: 10);
+
+  static Future<http.Response> _get(Uri url, {Map<String, String>? headers}) =>
+      http.get(url, headers: headers).timeout(_httpTijdslimiet);
+
   static Map<String, String> _headers(
     String apiKey, {
     bool metGeometrie = false,
@@ -571,7 +580,7 @@ class BagService {
       final uri = Uri.parse('$baseUrl/adressenuitgebreid')
           .replace(queryParameters: query);
 
-      final resp = await http.get(
+      final resp = await _get(
         uri,
         headers: _headers(apiKey, metGeometrie: true),
       );
@@ -1259,7 +1268,7 @@ class BagService {
 
     Future<Uint8List?> tryGet(Uri uri, {Map<String, String>? headers}) async {
       try {
-        final resp = await http.get(uri, headers: headers);
+        final resp = await _get(uri, headers: headers);
         if (resp.statusCode == 200 &&
             resp.bodyBytes.isNotEmpty &&
             _isImageHttpResponse(resp)) {
@@ -1425,7 +1434,7 @@ class BagService {
             '/$zoom/$tx/$ty.png',
           );
 
-          final resp = await http.get(
+          final resp = await _get(
             tileUri,
             headers: const {
               'User-Agent': 'photo_organizer_app/1.0 (BAG PDF map)',
@@ -1608,7 +1617,7 @@ class BagService {
           'limit': '1',
           'countrycodes': 'nl',
         });
-        final resp = await http.get(
+        final resp = await _get(
           uri,
           headers: const {
             'User-Agent': 'photo_organizer_app/1.0 (BAG PDF geocoder)',
@@ -2161,7 +2170,7 @@ class BagService {
     final uri = Uri.parse('$baseUrl/adressen/$bagIdentificatie');
 
     try {
-      final resp = await http.get(uri, headers: _headers(apiKey));
+      final resp = await _get(uri, headers: _headers(apiKey));
       if (resp.statusCode != 200) {
         return null;
       }
@@ -2294,7 +2303,7 @@ class BagService {
     try {
       // Accept-Crs is hier verplicht: /verblijfsobjecten en /panden gaven
       // zonder die header 412 en faalden dus altijd stil.
-      final resp = await http.get(uri, headers: _headers(apiKey, metGeometrie: true));
+      final resp = await _get(uri, headers: _headers(apiKey, metGeometrie: true));
       if (resp.statusCode != 200) {
         return null;
       }
@@ -2379,7 +2388,7 @@ class BagService {
     required String apiKey,
   }) async {
     try {
-      final resp = await http.get(
+      final resp = await _get(
         Uri.parse('$baseUrl/panden/$pandId'),
         headers: _headers(apiKey, metGeometrie: true),
       );

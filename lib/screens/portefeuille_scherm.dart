@@ -677,6 +677,37 @@ class _VerbeterSchermState extends State<VerbeterScherm> {
               ),
               const SizedBox(height: 16),
 
+              // Ketel/toestel zoals de pc-keten het uit de foto's herkende
+              // (contract 1.7). Komt 15–60 min na het afsluiten op de eenheid.
+              const _SectionHeader('Ketel (AI-herkenning)'),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: detail.ketelHerkend.isEmpty
+                      ? const Text(
+                          'Nog niet beschikbaar — de herkenning draait op de pc '
+                          'na het afsluiten (15–60 min) en verschijnt hier.',
+                          style: TextStyle(fontSize: 13, color: Colors.grey),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _InfoRow('Toestel', detail.ketelHerkend),
+                            if (detail.herkenning != null) ...[
+                              _InfoRow(
+                                'Zekerheid',
+                                detail.herkenning!.zekerheidTekst,
+                              ),
+                              if (detail.herkenning!.opTekst.isNotEmpty)
+                                _InfoRow('Herkend op',
+                                    detail.herkenning!.opTekst),
+                            ],
+                          ],
+                        ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
               // Geometrie-info
               if (detail.geb != null) ...[
                 const _SectionHeader('Gebouw'),

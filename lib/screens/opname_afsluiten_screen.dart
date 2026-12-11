@@ -302,8 +302,16 @@ class _OpnameAfsluitenScreenState extends State<OpnameAfsluitenScreen> {
       if (straat != null) 'straat': straat,
       if (huisnr != null) 'huisnr': huisnr,
       if (toev != null) 'toev': toev,
-      if (postcode != null) 'postcode': postcode,
+      // Postcode zonder spatie: zo matcht de server bij upsert (contract 1.7).
+      if (postcode != null)
+        'postcode': postcode.replaceAll(' ', '').toUpperCase(),
       if (plaats != null) 'plaats': plaats,
+      // Contract 1.7 §3.3: upsert=1 → de server zoekt EERST een bestaande
+      // eenheid (exact adres: straat+huisnr+postcode+toev) en werkt die bij;
+      // een retry na een time-out maakt dan nooit een duplicaat. Antwoord krijgt
+      // `resultaat: aangemaakt|bijgewerkt`. Geen `bag_id` meesturen: kamers
+      // delen één verblijfsobject en zouden daarop worden samengevoegd.
+      'upsert': '1',
       // Contract §3.3: het BAG-pand-id hoort in `bag_pand_id`, NIET in `pand`
       // (dat is de leesbare groepeernaam). De site groepeert zelf op adres.
       if ((bagData.bagPandId ?? '').trim().isNotEmpty)
@@ -442,8 +450,15 @@ class _OpnameAfsluitenScreenState extends State<OpnameAfsluitenScreen> {
 
     final serverUrl = (created['url'] ?? '').toString().trim();
 
+    // Contract 1.7: met upsert=1 zegt de site of de eenheid nieuw is of een
+    // bestaande is bijgewerkt (geen duplicaat).
+    final resultaat = (created['resultaat'] ?? '').toString().trim();
     return <String>[
-      'Object gekoppeld aan website.',
+      resultaat == 'bijgewerkt'
+          ? 'Bestaande eenheid op website bijgewerkt (geen duplicaat).'
+          : resultaat == 'aangemaakt'
+              ? 'Nieuwe eenheid op website aangemaakt.'
+              : 'Object gekoppeld aan website.',
       'Naam op site: ${serverAdres.isNotEmpty ? serverAdres : '(leeg!)'}',
       if (reparatie.isNotEmpty) reparatie,
       if (serverUrl.isNotEmpty) 'Link: $serverUrl',
@@ -451,7 +466,13 @@ class _OpnameAfsluitenScreenState extends State<OpnameAfsluitenScreen> {
       'WWS-punten volgens site: '
           '${serverWws.isNotEmpty && serverWws != '0' ? serverWws : '(leeg!)'}',
       'Verhuurgegevens meegestuurd: $verhuurInfo',
-      if (ketelHerkend.isNotEmpty) '🔥 AI herkende ketel: $ketelHerkend',
+      if (ketelHerkend.isNotEmpty)
+        '🔥 AI herkende ketel: $ketelHerkend'
+      else
+        // Contract 1.7: de herkenning draait op de pc ná de Nextcloud-sync
+        // (15–60 min); het resultaat verschijnt bij de eenheid in Mijn eenheden.
+        'Ketelherkenning: volgt automatisch (15–60 min na afsluiten), '
+            'zichtbaar bij de eenheid onder Mijn eenheden.',
     ].join('\n');
   }
 
@@ -731,10 +752,24 @@ class _OpnameAfsluitenScreenState extends State<OpnameAfsluitenScreen> {
         };
       }).toList();
 
+      // Website-eenheid die al bij dit dossier hoort (eerdere afsluiting). De
+      // pc-runner weet dan meteen welke eenheid hij na de ketelherkenning moet
+      // bijwerken (verzoek website-kant 11 sep). Bij een eerste afsluiting is
+      // het id pas ná de website-stap bekend en ontbreekt het veld.
+      final bekendeEenheid = await EntiteitLinkStore.laad(
+            EntiteitLinkStore.adresSleutel(
+              postcode: bagData.postcode,
+              huisnummer: bagData.huisnummer ?? '',
+              toevoeging: bagData.huisletterHuisnummertoevoeging ?? '',
+            ),
+          ) ??
+          await EntiteitLinkStore.laad(widget.dossierName);
+
       final jsonFile = await JsonExportService.createJsonForDossier(
         dossierName: widget.dossierName,
         data: <String, dynamic>{
           'schemaVersie': JsonExportService.schemaVersie,
+          if (bekendeEenheid != null) 'entiteit_id': bekendeEenheid,
           'fotos': fotoLijstVoorJson,
           'dossierNaam': widget.dossierName,
           'geexporteerdOp': DateTime.now().toIso8601String(),

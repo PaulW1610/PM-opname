@@ -114,6 +114,11 @@ class BlueprintEntiteitDetail extends BlueprintEntiteit {
   final BlueprintKosten? kosten;
   final BlueprintScenario? scenario;
 
+  /// Door de pc-keten herkend toestel (contract 1.7); `''` zolang er nog
+  /// niets is (verwacht 15–60 min na het afsluiten).
+  final String ketelHerkend;
+  final BlueprintHerkenning? herkenning;
+
   const BlueprintEntiteitDetail({
     required int id,
     required String titel,
@@ -137,6 +142,8 @@ class BlueprintEntiteitDetail extends BlueprintEntiteit {
     this.geb,
     this.kosten,
     this.scenario,
+    this.ketelHerkend = '',
+    this.herkenning,
   }) : super(
     id: id,
     titel: titel,
@@ -184,7 +191,52 @@ class BlueprintEntiteitDetail extends BlueprintEntiteit {
             ? BlueprintScenario.fromJson(
                 json['scenario'] as Map<String, dynamic>)
             : null,
+        ketelHerkend: (json['ketel_herkend'] ?? '').toString().trim(),
+        herkenning: json['herkenning'] is Map
+            ? BlueprintHerkenning.fromJson(
+                Map<String, dynamic>.from(json['herkenning'] as Map))
+            : null,
       );
+}
+
+/// Herkenning van het toestel door de pc-keten (contract 1.7 §3.7):
+/// `{ ketel, vertrouwen (0–1), vertrouwen_tekst (hoog|middel|laag), op (ISO) }`.
+class BlueprintHerkenning {
+  final String ketel;
+  final double? vertrouwen;
+  final String vertrouwenTekst;
+  final String op;
+
+  const BlueprintHerkenning({
+    required this.ketel,
+    this.vertrouwen,
+    this.vertrouwenTekst = '',
+    this.op = '',
+  });
+
+  factory BlueprintHerkenning.fromJson(Map<String, dynamic> json) =>
+      BlueprintHerkenning(
+        ketel: (json['ketel'] ?? '').toString().trim(),
+        vertrouwen: _toDouble(json['vertrouwen']),
+        vertrouwenTekst: (json['vertrouwen_tekst'] ?? '').toString().trim(),
+        op: (json['op'] ?? '').toString().trim(),
+      );
+
+  /// "90% (hoog)" — percentage uit 0–1 (of 0–100), tekst erachter als die er is.
+  String get zekerheidTekst {
+    final v = vertrouwen;
+    if (v == null) return vertrouwenTekst.isEmpty ? '—' : vertrouwenTekst;
+    final pct = (v <= 1 ? v * 100 : v).round();
+    return vertrouwenTekst.isEmpty ? '$pct%' : '$pct% ($vertrouwenTekst)';
+  }
+
+  /// Datum/tijd als dd-MM-yyyy HH:mm; leeg als `op` niet te lezen is.
+  String get opTekst {
+    final d = DateTime.tryParse(op);
+    if (d == null) return '';
+    String tw(int n) => n.toString().padLeft(2, '0');
+    return '${tw(d.day)}-${tw(d.month)}-${d.year} ${tw(d.hour)}:${tw(d.minute)}';
+  }
 }
 
 /// Geometrie-object met vlakken en ramen.
