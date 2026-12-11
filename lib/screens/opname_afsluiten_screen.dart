@@ -83,9 +83,11 @@ class _OpnameAfsluitenScreenState extends State<OpnameAfsluitenScreen> {
     'Facturen aannemer',
   ];
 
-  String _gebouwCategorie = GebouwtypeOptie.eengezins;
+  // Standaard meergezins/appartement (wens Paul, 11-12-2026): dat is het
+  // merendeel van de opnames. Een bewaard concept per dossier overschrijft dit.
+  String _gebouwCategorie = GebouwtypeOptie.appartement;
   GebouwtypeOptie _gebouwType =
-      GebouwtypeOptie.voorCategorie(GebouwtypeOptie.eengezins).first;
+      GebouwtypeOptie.voorCategorie(GebouwtypeOptie.appartement).first;
   String _vloerType = _vloerOpties.first;
   String _ventilatieType = _ventilatieOpties.first;
   int _verwarmingType = 1;
