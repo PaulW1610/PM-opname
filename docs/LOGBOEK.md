@@ -122,11 +122,16 @@ functiewensen van Paul erbij.
   bestand (verzoek + voorgesteld formaat in APP-API-WENSEN.md). Conflictkopie
   `APP-API-WENSEN-DESKTOP-001NRMG.md` (22 jul) naar de Prullenmand. Standaard
   appartement-type blijft `.first` (geen andere keuze gemaakt). **TestFlight:**
-  IPA 2.10.0+39 gebouwd, upload **mislukt** met dezelfde altool-fout als op
-  22 okt; ASC-API bevestigt opnieuw `REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED`
-  (Apple vernieuwt de Program License Agreement periodiek). Paul accepteert op
-  appstoreconnect.apple.com/agreements → daarna uploaden zonder herbouw.
-  **Les: check de agreements vóór elke TestFlight-upload.** CI-bestand moet Paul zelf
+  IPA 2.10.0+39 gebouwd; eerste upload **mislukt** met dezelfde altool-fout
+  als op 22 okt; ASC-API: opnieuw `REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED`
+  (Apple vernieuwt de Program License Agreement periodiek). Paul accepteerde
+  als Account Holder de PLA op **developer.apple.com/account**; de doorvoer
+  naar de API duurde ~5 min (eerste hercheck nog 403, daarna 200 met de app
+  "PM Opname App"). Upload daarna **GESLAAGD** zonder herbouw (Delivery UUID
+  `72ef398b-5a8c-49e1-98de-df8121db84b9`). **TestFlight staat nu op
+  2.10.0+39**; vervaldatum verschuift naar ±11 mrt 2027. **Les: check de
+  agreements (API-check, 20 s) vóór elke TestFlight-upload, en wacht na
+  acceptatie enkele minuten.** CI-bestand moet Paul zelf
   via github.com uploaden (token zonder `workflow`-recht).
 - **Open voor deze update:** Android-voorbereiding
   (applicationId, icoon, keystore, volumeknop); splash. TestFlight build 35
