@@ -500,6 +500,131 @@ class _StartScreenState extends State<StartScreen> {
     return '';
   }
 
+  // ── Adressuggesties tijdens het typen (PDOK suggest) ──────────────────────
+  //
+  // Waarom: bij appartementen is de GPS-plaatsbepaling op locatie vaak te grof
+  // en moest eerst de postcode worden opgezocht. Nu verschijnen tijdens het
+  // typen van de straat de passende adressen — elk appartement apart — en
+  // kies je het juiste direct.
+
+  List<PdokSuggestie> _adresSuggesties = const <PdokSuggestie>[];
+  int _suggestVolgnr = 0;
+  bool _suggestBezig = false;
+
+  /// Bij elke toetsaanslag: even wachten en dan PDOK vragen wat past. Het
+  /// volgnummer zorgt dat alleen het antwoord op de láátste invoer telt.
+  Future<void> _onAdresGetypt(String tekst) async {
+    final volgnr = ++_suggestVolgnr;
+    final q = tekst.trim();
+    if (q.length < 3) {
+      if (_adresSuggesties.isNotEmpty || _suggestBezig) {
+        setState(() {
+          _adresSuggesties = const <PdokSuggestie>[];
+          _suggestBezig = false;
+        });
+      }
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted || volgnr != _suggestVolgnr) return; // er is verder getypt
+    setState(() => _suggestBezig = true);
+    final suggesties = await PdokLocatieserverService.suggesties(q);
+    if (!mounted || volgnr != _suggestVolgnr) return;
+    setState(() {
+      _suggestBezig = false;
+      _adresSuggesties = suggesties;
+    });
+  }
+
+  /// Gekozen suggestie: volledige gegevens ophalen, de velden vullen en het
+  /// bijpassende BAG-adres (bouwjaar, oppervlakte, pand-id) erbij zoeken —
+  /// daarna WOZ en energielabel, net als bij de andere adresroutes.
+  Future<void> _kiesAdresSuggestie(PdokSuggestie s) async {
+    FocusScope.of(context).unfocus();
+    _suggestVolgnr++; // lopende suggest-aanvragen negeren
+    setState(() {
+      _adresSuggesties = const <PdokSuggestie>[];
+      _suggestBezig = false;
+      _manualAddressController.text = s.weergavenaam;
+    });
+    if (_bagSleutelOntbreekt()) return;
+
+    final fetchId = ++_activeFetchId;
+    setState(() => _isLoading = true);
+    try {
+      final adres = await PdokLocatieserverService.adresBijId(s.id);
+      if (!mounted || fetchId != _activeFetchId) return;
+      if (adres == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Adresgegevens niet gevonden bij PDOK.')),
+        );
+        return;
+      }
+      _manualPostcodeController.text = adres.postcode;
+      _manualHuisnummerController.text = (adres.huisnummer ?? '').trim();
+
+      final kandidaat = await _bagKandidaatVoorPdokAdres(adres);
+      if (!mounted || fetchId != _activeFetchId) return;
+      final photoCount = await _loadPhotoCountForAddress(kandidaat);
+      if (!mounted || fetchId != _activeFetchId) return;
+
+      setState(() {
+        _bagCandidates = <BagData>[kandidaat];
+        _bagData = kandidaat;
+        _lastPhotoCount = photoCount;
+      });
+      await _lookupWozForAddress(kandidaat);
+      await _lookupEpLabelForAddress(kandidaat);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Adres ophalen mislukt: $e')),
+      );
+    } finally {
+      if (mounted && fetchId == _activeFetchId) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  /// Eén PDOK-adres → het bijpassende BAG-verblijfsobject, met dezelfde
+  /// koppeling als de GPS-route in `_bagKandidatenViaPdok`: BAG zoeken op
+  /// postcode+huisnummer en de woning met dezelfde huisletter/toevoeging
+  /// nemen. Geen BAG-treffer (of BAG onbereikbaar) → de PDOK-gegevens zelf,
+  /// zodat het gekozen adres nooit verdwijnt.
+  Future<BagData> _bagKandidaatVoorPdokAdres(PdokAdres adres) async {
+    var woningen = const <BagData>[];
+    try {
+      woningen = await BagService.lookupCandidatesByAddressExact(
+        adres.postcode,
+        adres.huisnummer ?? '',
+        _bagApiKey,
+      ).timeout(const Duration(seconds: 12));
+    } catch (_) {}
+    for (final woning in woningen) {
+      final sleutel = _toevoegingSleutel(
+        woning.huisletter,
+        woning.huisnummertoevoeging,
+      );
+      if (sleutel == adres.toevoegingSleutel) {
+        return woning;
+      }
+    }
+    return BagData(
+      adres: adres.straat,
+      huisnummer: adres.huisnummer,
+      huisletter: adres.huisletter,
+      huisnummertoevoeging: adres.huisnummertoevoeging,
+      huisletterHuisnummertoevoeging: [
+        adres.huisletter,
+        adres.huisnummertoevoeging,
+      ].whereType<String>().join(),
+      postcode: adres.postcode,
+      plaatsnaam: adres.plaats ?? '',
+      bagAdresId: adres.nummeraanduidingId,
+    );
+  }
+
   /// Gebruik handmatig ingevoerd adres om verder te gaan.
   Future<void> _useManualAddress() async {
     final input = _manualAddressController.text.trim();
@@ -2164,12 +2289,45 @@ class _StartScreenState extends State<StartScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: TextField(
                   controller: _manualAddressController,
-                  decoration: const InputDecoration(
+                  onChanged: _onAdresGetypt,
+                  decoration: InputDecoration(
                     labelText: 'Voer adres handmatig in',
-                    border: OutlineInputBorder(),
+                    hintText: 'Typ straat + huisnummer, kies uit de lijst',
+                    border: const OutlineInputBorder(),
+                    suffixIcon: _suggestBezig
+                        ? const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                        : null,
                   ),
                 ),
               ),
+              // Suggesties van PDOK tijdens het typen — elk appartement apart.
+              if (_adresSuggesties.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
+                  child: Card(
+                    margin: EdgeInsets.zero,
+                    elevation: 3,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final s in _adresSuggesties.take(8))
+                          ListTile(
+                            dense: true,
+                            leading: const Icon(Icons.place_outlined),
+                            title: Text(s.weergavenaam),
+                            onTap: () => _kiesAdresSuggestie(s),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               const SizedBox(height: 12),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),

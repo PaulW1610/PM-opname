@@ -143,4 +143,113 @@ class PdokLocatieserverService {
       return const <PdokAdres>[];
     }
   }
+
+  /// Adressuggesties bij ingetypte tekst (`/suggest`), alleen type "adres":
+  /// elk appartement is een eigen regel ("Ruysdaelkade 79A-1, 1072AL
+  /// Amsterdam"). Daarmee kies je op locatie direct het juiste adres als de
+  /// GPS-plaatsbepaling te grof is. Lege lijst bij fout of niets gevonden.
+  static Future<List<PdokSuggestie>> suggesties(
+    String tekst, {
+    int aantal = 10,
+    Duration tijdslimiet = const Duration(seconds: 6),
+  }) async {
+    final q = tekst.trim();
+    if (q.length < 3) {
+      return const <PdokSuggestie>[];
+    }
+    final uri = Uri.parse('$_basisUrl/suggest').replace(
+      queryParameters: <String, String>{
+        'q': q,
+        'fq': 'type:adres',
+        'rows': aantal.toString(),
+        'fl': 'id,weergavenaam,type',
+      },
+    );
+    try {
+      final resp = await http.get(uri).timeout(tijdslimiet);
+      if (resp.statusCode != 200) {
+        return const <PdokSuggestie>[];
+      }
+      return parseSuggesties(json.decode(resp.body));
+    } catch (_) {
+      return const <PdokSuggestie>[];
+    }
+  }
+
+  /// Volledige adresgegevens van één gekozen suggestie (`/lookup?id=`), in
+  /// dezelfde vorm als de reverse-route zodat de BAG-koppeling gelijk blijft.
+  static Future<PdokAdres?> adresBijId(
+    String id, {
+    Duration tijdslimiet = const Duration(seconds: 8),
+  }) async {
+    if (id.trim().isEmpty) {
+      return null;
+    }
+    final uri = Uri.parse('$_basisUrl/lookup').replace(
+      queryParameters: <String, String>{'id': id.trim(), 'fl': _velden},
+    );
+    try {
+      final resp = await http.get(uri).timeout(tijdslimiet);
+      if (resp.statusCode != 200) {
+        return null;
+      }
+      return parseLookup(json.decode(resp.body));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Zet een `/suggest`-antwoord om in keuzes; regels zonder id of naam
+  /// vallen weg. Apart zodat het zonder netwerk te testen is.
+  static List<PdokSuggestie> parseSuggesties(dynamic decoded) {
+    final resultaat = <PdokSuggestie>[];
+    for (final doc in _docs(decoded)) {
+      if (doc is Map<String, dynamic>) {
+        final s = PdokSuggestie.fromJson(doc);
+        if (s.id.isNotEmpty && s.weergavenaam.isNotEmpty) {
+          resultaat.add(s);
+        }
+      }
+    }
+    return resultaat;
+  }
+
+  /// Zet een `/lookup`-antwoord om in één adres (eerste bruikbare doc).
+  static PdokAdres? parseLookup(dynamic decoded) {
+    for (final doc in _docs(decoded)) {
+      if (doc is Map<String, dynamic>) {
+        final adres = PdokAdres.fromJson(doc);
+        if (adres.postcode.isNotEmpty && (adres.huisnummer ?? '').isNotEmpty) {
+          return adres;
+        }
+      }
+    }
+    return null;
+  }
+
+  static List<dynamic> _docs(dynamic decoded) {
+    if (decoded is! Map<String, dynamic>) {
+      return const <dynamic>[];
+    }
+    final response = decoded['response'];
+    if (response is! Map<String, dynamic>) {
+      return const <dynamic>[];
+    }
+    final docs = response['docs'];
+    return docs is List ? docs : const <dynamic>[];
+  }
+}
+
+/// Eén regel uit de PDOK suggest-lijst: de tekst die de gebruiker ziet plus
+/// het id waarmee het volledige adres is op te halen.
+class PdokSuggestie {
+  final String id;
+  final String weergavenaam;
+
+  const PdokSuggestie({required this.id, required this.weergavenaam});
+
+  factory PdokSuggestie.fromJson(Map<String, dynamic> json) => PdokSuggestie(
+        id: (json['id'] ?? '').toString().trim(),
+        weergavenaam: (json['weergavenaam'] ?? '').toString().trim(),
+      );
 }
