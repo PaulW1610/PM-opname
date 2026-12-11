@@ -89,6 +89,33 @@ functiewensen van Paul erbij.
   of Hoek — onderste verdieping" (= `.first`, zelfde conventie als voorheen bij
   eengezins; eventueel nog te wijzigen naar "Tussenligging — tussenligging").
   Een bewaard concept per dossier (AfsluitFormStore) houdt zijn eigen keuze.
+- **OneDrive hersteld door Paul → antwoord website-kant van 11 sep gelezen**
+  (plugin v0.81.0, contract 1.7; drie maanden onzichtbaar geweest). Verwerkt
+  in 2.10.0+39: (1) **`upsert=1`** standaard bij `POST /entiteit` + postcode
+  zonder spatie; afsluitvenster toont `resultaat` (aangemaakt/bijgewerkt).
+  Geen `bag_id` (kamers delen één verblijfsobject). Dekt het time-out-
+  rest-risico van 10 sep. (2) **Ketelherkenning** kan nooit synchroon
+  (pc-keten, 15–60 min): afsluiten meldt "volgt automatisch"; model
+  `BlueprintEntiteitDetail` leest `ketel_herkend` + `herkenning{…}` (nieuwe
+  klasse `BlueprintHerkenning`); detailscherm toont kaart "Ketel
+  (AI-herkenning)". Schrijfpad pc-runner → eenheid wacht nog op Paul.
+  (3) `entiteit_id` in `opname.json` als de koppeling al bekend is (eerste
+  afsluiting: pas na de website-stap — gemeld). (4) **`bag_service`: alle
+  zeven `http.get` via `_get` met 10 s tijdslimiet** (OPDRACHT-3DBAG-TIMEOUT.md
+  van 23 okt: "zelfde bom, langere lont"). (5) Website-kant deed de
+  **WWS-onz-serverproef zelf: 279 pt / € 2.356,14 = exact** → punt af.
+  COROP blijft handmatig tot Pauls go. Antwoord teruggeschreven in
+  APP-API-WENSEN.md (11 dec). Nieuw beschikbaar op collective: ISSO-hulp en
+  "Wat is dit?"-fotoherkenning (OPDRACHT-AI-APP.md) — kandidaat.
+- **Fotonummering loopt nu door (2.10.0+39).** Wens Paul: na teruggaan naar
+  een dossier begon de nummering bij 1. Oorzaak: de per-adres teller werd
+  alleen bewaard als het fotoscherm met een resultaat terugkeerde (niet via
+  de kop-terugknop/app sluiten). Fix bij de bron: `DossierPhotoStore.
+  sequenceFromFilename`/`highestSequenceForPrefix` lezen het hoogste nummer
+  uit de bestanden op schijf; camera gebruikt max(startnummer, hoogste+1) bij
+  elke opname en toont "foto #N" direct juist. Test
+  `foto_volgnummer_test.dart` (→ 28 tests). Prefix bevat al postcode +
+  huisnummer + toevoeging, dus appartementen blijven gescheiden.
 - **Open voor deze update:** functiewensen Paul; Android-voorbereiding
   (applicationId, icoon, keystore, volumeknop); splash. TestFlight build 35
   verloopt ±20 jan 2027 → deze update vóór die datum uploaden.
