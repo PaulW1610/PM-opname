@@ -83,4 +83,33 @@ class DossierPhotoStore {
     files.sort((a, b) => a.path.compareTo(b.path));
     return files;
   }
+
+  /// Volgnummer uit een bestandsnaam van [savePhoto]: `<prefix>_<0000>[_<LABEL>]`.
+  /// De prefix kan zelf underscores bevatten; we nemen het laatste segment van
+  /// vier cijfers dat als laatste óf één-na-laatste staat. Null als er geen is.
+  static int? sequenceFromFilename(String path) {
+    final base = path.split('/').last;
+    final noExt = base.replaceAll(RegExp(r'\.[A-Za-z0-9]+$'), '');
+    final parts = noExt.split('_');
+    final vierCijfers = RegExp(r'^\d{4}$');
+    for (var i = parts.length - 1; i >= parts.length - 2 && i >= 0; i--) {
+      if (vierCijfers.hasMatch(parts[i])) {
+        return int.tryParse(parts[i]);
+      }
+    }
+    return null;
+  }
+
+  /// Hoogste volgnummer dat al voor deze prefix op schijf staat (0 als er
+  /// nog niets is). Hiermee loopt de nummering dóór als een dossier opnieuw
+  /// wordt geopend — de aparte teller in de instellingen viel soms terug op
+  /// 0, waardoor de chronologie van de foto's in de war raakte.
+  static Future<int> highestSequenceForPrefix(String prefix) async {
+    var hoogste = 0;
+    for (final f in await photosForPrefix(prefix)) {
+      final n = sequenceFromFilename(f.path);
+      if (n != null && n > hoogste) hoogste = n;
+    }
+    return hoogste;
+  }
 }

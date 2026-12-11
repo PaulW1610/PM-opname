@@ -344,6 +344,17 @@ class _TaggedCameraCaptureViewState extends State<TaggedCameraCaptureView>
   void initState() {
     super.initState();
     _nextPhotoNumber = widget.initialPhotoNumber < 1 ? 1 : widget.initialPhotoNumber;
+    // Het meegegeven startnummer kan achterlopen (teller niet bewaard als het
+    // fotoscherm via de kop-terugknop werd verlaten). Lees het hoogste nummer
+    // op schijf, zodat "foto #N" meteen klopt; bij het opslaan wordt dit
+    // nogmaals gecontroleerd.
+    DossierPhotoStore.highestSequenceForPrefix(
+      widget.bagData.getPhotoFilePrefix(),
+    ).then((hoogste) {
+      if (mounted && hoogste + 1 > _nextPhotoNumber) {
+        setState(() => _nextPhotoNumber = hoogste + 1);
+      }
+    });
     WidgetsBinding.instance.addObserver(this);
     StabilityLoggerService.addBreadcrumb('camera_view_init');
     _loadRecentCustomLabels();
@@ -780,7 +791,15 @@ class _TaggedCameraCaptureViewState extends State<TaggedCameraCaptureView>
       }
 
       final albumName = widget.albumName;
-      final photoNumber = _nextPhotoNumber;
+      // Nummering altijd laten dóórlopen op wat er al voor dit adres op schijf
+      // staat: bij het heropenen van een dossier viel het meegegeven
+      // startnummer soms terug, waardoor de foto's opnieuw bij 1 begonnen en
+      // de chronologische volgorde in de war raakte.
+      final opSchijf = await DossierPhotoStore.highestSequenceForPrefix(
+        widget.bagData.getPhotoFilePrefix(),
+      );
+      final photoNumber =
+          _nextPhotoNumber > opSchijf ? _nextPhotoNumber : opSchijf + 1;
       await PhotoLibraryService.saveImageToAddressAlbum(
         imagePath: image.path,
         addressAlbumName: albumName,
