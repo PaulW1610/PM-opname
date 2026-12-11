@@ -12,6 +12,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 class EntiteitLinkStore {
   static String _key(String dossier) => 'entiteit_id_v1_${dossier.trim()}';
 
+  /// Stabiele sleutel op basis van het adres (postcode|huisnummer|toevoeging).
+  ///
+  /// Waarom niet de dossier-/mapnaam: die bevat de straatnaam, en die is bij
+  /// een GPS-opname soms nog leeg op het moment van afsluiten en later wél
+  /// bekend — dan vindt het WWS-scherm de koppeling niet terug. Het adres
+  /// zelf verandert niet. Oude koppelingen staan nog onder de mapnaam; lees
+  /// die als terugval (`laad(mapnaam)`).
+  static String adresSleutel({
+    required String postcode,
+    required String huisnummer,
+    String toevoeging = '',
+  }) {
+    final pc = postcode.replaceAll(' ', '').toUpperCase().trim();
+    final nr = huisnummer.trim();
+    final toev =
+        toevoeging.replaceAll(RegExp(r'[\s-]'), '').toLowerCase().trim();
+    return 'adres:$pc|$nr|$toev';
+  }
+
   /// Het eerder aangemaakte entiteit-id voor dit dossier, of null.
   static Future<int?> laad(String dossier) async {
     try {

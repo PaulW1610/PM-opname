@@ -344,7 +344,16 @@ class _OpnameAfsluitenScreenState extends State<OpnameAfsluitenScreen> {
     // Dubbele objecten voorkomen: is dit dossier al eerder naar de site
     // gestuurd, dan werken we dat bestaande object bij i.p.v. een nieuw aan te
     // maken. Anders zou twee keer afsluiten (of een retry) een duplicaat geven.
-    final bestaandId = await EntiteitLinkStore.laad(widget.dossierName);
+    // Sleutel op het adres (stabiel), met terugval op de oude mapnaam-sleutel
+    // voor dossiers die vóór deze wijziging zijn afgesloten — anders zou een
+    // tweede afsluiting van zo'n dossier alsnog een duplicaat maken.
+    final linkSleutel = EntiteitLinkStore.adresSleutel(
+      postcode: bagData.postcode,
+      huisnummer: bagData.huisnummer ?? '',
+      toevoeging: bagData.huisletterHuisnummertoevoeging ?? '',
+    );
+    final bestaandId = await EntiteitLinkStore.laad(linkSleutel) ??
+        await EntiteitLinkStore.laad(widget.dossierName);
     final Map<String, dynamic> created;
     if (bestaandId != null) {
       created = await BlueprintApiService.updateEntiteit(
@@ -360,7 +369,7 @@ class _OpnameAfsluitenScreenState extends State<OpnameAfsluitenScreen> {
     // Koppeling bewaren zodra we een id hebben, zodat een volgende afsluiting
     // ditzelfde object bijwerkt.
     if (entiteitId != null) {
-      await EntiteitLinkStore.bewaar(widget.dossierName, entiteitId);
+      await EntiteitLinkStore.bewaar(linkSleutel, entiteitId);
     }
 
     if (entiteitId != null && await bewijsFoto.exists()) {

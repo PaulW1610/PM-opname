@@ -385,7 +385,15 @@ class _WwsOnzScreenState extends State<WwsOnzScreen> {
   String? _opslaanMelding;
 
   Future<void> _laadEntiteitKoppeling() async {
-    final id = await EntiteitLinkStore.laad(widget.dossierNaam);
+    // Eerst de stabiele adressleutel; dan de oude mapnaam-sleutel voor
+    // dossiers die vóór deze wijziging zijn afgesloten.
+    final sleutel = EntiteitLinkStore.adresSleutel(
+      postcode: widget.postcode,
+      huisnummer: widget.huisnummer,
+      toevoeging: widget.toevoeging,
+    );
+    final id = await EntiteitLinkStore.laad(sleutel) ??
+        await EntiteitLinkStore.laad(widget.dossierNaam);
     if (mounted) setState(() => _entiteitId = id);
   }
 
@@ -486,6 +494,22 @@ class _WwsOnzScreenState extends State<WwsOnzScreen> {
           const SizedBox(height: 4),
           Text('Kamerpuntenstelsel — tik een blok om in te vullen.',
               style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 6),
+          // Koppeling met de website-eenheid, altijd zichtbaar (niet pas na
+          // berekenen): zo is meteen duidelijk of opslaan kan.
+          Text(
+            _entiteitId == null
+                ? 'Nog geen eenheid op de website voor dit dossier — sluit '
+                    'eerst de opname af, dan kun je hier opslaan.'
+                : 'Gekoppeld aan eenheid #$_entiteitId op de website.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: _entiteitId == null ? Colors.black54 : _gevuldGroen),
+          ),
+          if (_opslaanMelding != null) ...[
+            const SizedBox(height: 4),
+            Text(_opslaanMelding!,
+                style: Theme.of(context).textTheme.bodySmall),
+          ],
           const SizedBox(height: 12),
           if (_resultaat != null) _resultaatKaart(_resultaat!),
           if (_fout != null) _melding('Berekenen mislukt: $_fout'),
@@ -506,16 +530,40 @@ class _WwsOnzScreenState extends State<WwsOnzScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: FilledButton.icon(
-            icon: _bezig
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.calculate_outlined),
-            label: Text(_bezig ? 'Berekenen…' : 'Bereken punten'),
-            onPressed: _bezig ? null : _bereken,
+          child: Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  icon: _bezig
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white))
+                      : const Icon(Icons.calculate_outlined),
+                  label: Text(_bezig ? 'Berekenen…' : 'Bereken punten'),
+                  onPressed: _bezig ? null : _bereken,
+                ),
+              ),
+              // Opslaan bij de website-eenheid: alleen als dit dossier al een
+              // eenheid heeft (opname afgesloten). Anders staat de uitleg
+              // bovenaan het scherm.
+              if (_entiteitId != null) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton.tonalIcon(
+                    icon: _opslaanBezig
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.cloud_upload_outlined),
+                    label: Text(_opslaanBezig ? 'Opslaan…' : 'Opslaan bij eenheid'),
+                    onPressed: _opslaanBezig ? null : _opslaanBijEenheid,
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ),
@@ -597,37 +645,6 @@ class _WwsOnzScreenState extends State<WwsOnzScreen> {
                 child: Text('• ${u['naam'] ?? 'Kamer'}: '
                     '${u['punten'] ?? '—'} pt · '
                     '${euro(u['max_huur_maand'])}/mnd'),
-              ),
-            const Divider(),
-            // Dossier bij de website-eenheid bewaren. Kan pas als de opname is
-            // afgesloten (dan bestaat de eenheid en kent de app het id).
-            if (_opslaanMelding != null) ...[
-              Text(_opslaanMelding!,
-                  style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 6),
-            ],
-            if (_entiteitId == null)
-              Text(
-                'Nog geen eenheid op de website voor dit dossier — sluit '
-                'eerst de opname af, dan kun je dit dossier bij de eenheid '
-                'opslaan.',
-                style: Theme.of(context).textTheme.bodySmall,
-              )
-            else
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.tonalIcon(
-                  onPressed: _opslaanBezig ? null : _opslaanBijEenheid,
-                  icon: _opslaanBezig
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.cloud_upload_outlined, size: 18),
-                  label: Text(_opslaanBezig
-                      ? 'Opslaan…'
-                      : 'Opslaan bij eenheid #$_entiteitId'),
-                ),
               ),
           ],
         ),
