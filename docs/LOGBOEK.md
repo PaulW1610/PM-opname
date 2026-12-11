@@ -133,6 +133,14 @@ functiewensen van Paul erbij.
   agreements (API-check, 20 s) vóór elke TestFlight-upload, en wacht na
   acceptatie enkele minuten.** CI-bestand moet Paul zelf
   via github.com uploaden (token zonder `workflow`-recht).
+- **Geborgd (11 dec, einde dag).** Lokaal = GitHub (`18c61b7`). **T9-kopie
+  fast-forward naar diezelfde stand** (was 14 commits achter, schoon). Verse
+  **backup in OneDrive** `Backups/photo_organizer_app/` (vorige was 14 aug):
+  `photo_organizer_app-2026-12-11.bundle` (alle takken/tags),
+  `broncode-2026-12-11.zip`, `dart_defines-2026-12-11.json`,
+  `flutter-ci-2026-12-11.yml` (nog niet in Git), LEESMIJ aangevuld.
+  Niet in de backup: `.env.testflight` (Apple-credentials) — bewust, tenzij
+  Paul dat wil.
 - **Open voor deze update:** Android-voorbereiding
   (applicationId, icoon, keystore, volumeknop); splash. TestFlight build 35
   verloopt ±20 jan 2027 → deze update vóór die datum uploaden.
