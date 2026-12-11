@@ -28,9 +28,22 @@ functiewensen van Paul erbij.
   Bij de WWS-dropdowns onschuldig (gebruiker kiest zelf); bij de
   opdrachtgever-dropdown in `start_screen` (kan na Nextcloud-sync wijzigen)
   een `ValueKey(sel?.id)` gezet zodat hij wél herbouwt.
-- **WWS-onz: knop "Opslaan bij eenheid"** in de uitkomstkaart →
-  `POST /entiteit/{id}/wws-onz` (bestaande `saveWwsOnz`), `entiteitId` uit de
-  `EntiteitLinkStore` van 11 sep. Geen afgesloten opname = hint i.p.v. knop.
+- **WWS-onz: knop "Opslaan bij eenheid"** → `POST /entiteit/{id}/wws-onz`
+  (bestaande `saveWwsOnz`), `entiteitId` uit de `EntiteitLinkStore` van 11 sep.
+  Eerst in de uitkomstkaart gezet (dus pas na "Bereken punten" zichtbaar) —
+  Paul zag 'm niet. Daarna verplaatst naar de **onderbalk naast "Bereken
+  punten"**, met bovenaan een altijd zichtbare statusregel: "Gekoppeld aan
+  eenheid #…" of "Nog geen eenheid … sluit eerst de opname af". De knop
+  verschijnt alleen bij een koppeling; die bestaat uitsluitend voor dossiers
+  die **na 11 sep met 2.9.5+** zijn afgesloten.
+- **Stabiele adressleutel voor de koppeling.** `getFolderName()` (de oude
+  sleutel) bevat de straatnaam; bij een GPS-opname kan die bij afsluiten nog
+  leeg zijn en later wél bekend → sleutel verschilt → koppeling niet gevonden
+  (knop weg én risico op duplicaat bij opnieuw afsluiten). Nieuw:
+  `EntiteitLinkStore.adresSleutel(postcode|huisnr|toev)`; afsluiten en WWS-onz
+  lezen eerst die en vallen terug op de mapnaam-sleutel. Randgeval blijft: een
+  dossier waarvan de mapnaam al vóór deze versie veranderde, wordt niet
+  teruggevonden.
   Restpunt "aantallen >1" blijkt al klaar sinds de teller-rijen (8 sep): de
   `Map<String,int>` gaat 1-op-1 de JSON in. Nog open: postcode→COROP
   (hoort serverzijdig; gemeente→COROP-tabel) en de serverproef met
