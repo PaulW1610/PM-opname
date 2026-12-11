@@ -82,6 +82,13 @@ functiewensen van Paul erbij.
   --dart-define-from-file=tool/dart_defines.json` + `xcrun devicectl device
   install app` + `… process launch` — niet-blijvend. Hangende processen:
   `pkill -f "flutter_tools.snapshot run -d <device>"`.
+- **Standaard gebouwtype → meergezins/appartement (2.9.9+38).** Wens Paul na
+  het testen van de adressuggesties ("adressen zijn nu top"): het merendeel
+  van de opnames is een appartement. In het afsluitscherm staat de categorie
+  nu standaard op "Woning in een appartementencomplex", eerste type "Kop eind
+  of Hoek — onderste verdieping" (= `.first`, zelfde conventie als voorheen bij
+  eengezins; eventueel nog te wijzigen naar "Tussenligging — tussenligging").
+  Een bewaard concept per dossier (AfsluitFormStore) houdt zijn eigen keuze.
 - **Open voor deze update:** functiewensen Paul; Android-voorbereiding
   (applicationId, icoon, keystore, volumeknop); splash. TestFlight build 35
   verloopt ±20 jan 2027 → deze update vóór die datum uploaden.
